@@ -4,6 +4,10 @@ This project deploys a complete COVID-19 data analysis pipeline on AWS using Ter
 
 ## Architecture
 
+![Architecture Diagram](covid19_analysis_new.png)
+
+### Components
+
 - **S3 Bucket**: `test-data-{postfix}` - Data storage for COVID-19 datasets
 - **AWS Glue**: `DataProcessing` - ETL job for data processing
 - **Amazon Redshift**: `processeddata-cluster-{postfix}` - Data warehouse for analytics
