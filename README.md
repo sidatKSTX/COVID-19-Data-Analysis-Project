@@ -48,6 +48,8 @@ This project deploys a complete COVID-19 data analysis pipeline on AWS using Ter
    Type `yes` when prompted to confirm.
 
 5. **Run the pipeline**:
+   
+   **Option A: Using AWS CLI**
    ```bash
    # Get the Step Function ARN from outputs
    terraform output
@@ -57,6 +59,15 @@ This project deploys a complete COVID-19 data analysis pipeline on AWS using Ter
      --state-machine-arn <STEP_FUNCTION_ARN> \
      --name execution-$(date +%s)
    ```
+   
+   **Option B: Using AWS Console**
+   1. Go to AWS Step Functions console
+   2. Find your state machine: `pipeline-advanced-{postfix}`
+   3. Click "Start execution"
+   4. Enter execution name (e.g., `manual-execution-1`)
+   5. Leave input as `{}` (empty JSON object)
+   6. Click "Start execution"
+   7. Monitor the execution progress in real-time
 
 ## Project Structure
 
