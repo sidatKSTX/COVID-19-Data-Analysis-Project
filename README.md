@@ -4,7 +4,7 @@ This project deploys a complete COVID-19 data analysis pipeline on AWS using Ter
 
 ## Architecture
 
-![Architecture Diagram](covid19_analysis_new.png)
+![Architecture Diagram](architecture.png)
 
 ### Components
 
