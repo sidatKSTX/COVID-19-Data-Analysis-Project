@@ -1,14 +1,18 @@
 # COVID-19 Analysis Pipeline with Terraform
 
-This project deploys a complete COVID-19 data analysis pipeline on AWS using Terraform, including data ingestion, processing, and storage components.
+This project deploys a complete COVID-19 data analysis pipeline on AWS using Terraform, including data ingestion, processing, and storage components with postfix naming convention.
 
 ## Architecture
 
-- **S3 Bucket**: Data storage for COVID-19 datasets
-- **AWS Glue**: ETL job for data processing
-- **Amazon Redshift**: Data warehouse for analytics
-- **Lambda Functions**: Pipeline orchestration
-- **Step Functions**: Workflow management
+- **S3 Bucket**: `test-data-{postfix}` - Data storage for COVID-19 datasets
+- **AWS Glue**: `DataProcessing` - ETL job for data processing
+- **Amazon Redshift**: `processeddata-cluster-{postfix}` - Data warehouse for analytics
+- **Lambda Functions**: Pipeline orchestration with meaningful names
+  - `copyGithubS3_lambda` - Data ingestion from GitHub
+  - `launchGlueJob_lambda` - Glue job launcher
+  - `GlueJobStatus` - Job status monitoring
+- **Step Functions**: `pipeline-advanced-{postfix}` - Workflow management
+- **EventBridge**: Custom event sources for pipeline coordination
 
 ## Prerequisites
 
@@ -20,7 +24,7 @@ This project deploys a complete COVID-19 data analysis pipeline on AWS using Ter
 
 1. **Clone and navigate to the project**:
    ```bash
-   cd covid19_analysis_SF
+   cd COVID-19-Data-Analysis-Project
    ```
 
 2. **Initialize Terraform**:
@@ -53,32 +57,44 @@ This project deploys a complete COVID-19 data analysis pipeline on AWS using Ter
 ## Project Structure
 
 ```
-covid19_analysis_SF/
+COVID-19-Data-Analysis-Project/
 ├── S3_bucket.tf              # S3 bucket configuration
 ├── redshift.tf               # Redshift cluster setup
 ├── glue_job.tf              # AWS Glue job definition
-├── lambda.tf                # Lambda functions
-├── step_functions_advanced.tf # Step Functions workflow
-├── variables.tf             # Resource naming and variables
+├── lambda.tf                # Lambda functions with postfix naming
+├── step_functions.tf        # Roles and Polices for Step Functions
+├── step_functions_advanced.tf # Advanced Step Functions workflow
+├── variables.tf             # Postfix naming and variables
 ├── outputs.tf               # Deployment outputs
 ├── lambda_functions/        # Lambda function code
+│   ├── copyGitHubS3_lambda.py
+│   ├── launchCovid19GlueJob_lambda.py
+│   └── covid19GlueJobStatus_lambda.py
 └── covid19-confirmed-test1_glue_job.py # Glue job script
 ```
 
 ## Key Features
 
-- **Automated Resource Naming**: Uses random suffixes to avoid conflicts
+- **Postfix Naming Convention**: Uses random postfix for unique resource names
+- **Architecture Alignment**: Resource names match the architecture diagram
 - **Safe Redeployment**: Can be run multiple times safely
 - **Complete Pipeline**: End-to-end data processing workflow
 - **Monitoring**: Built-in status checking and error handling
+- **Dynamic Resource References**: No hardcoded values, all resources reference each other dynamically
+- **Meaningful EventBridge Sources**: Custom event patterns for better pipeline coordination
 
 ## Outputs
 
 After deployment, you'll see:
-- S3 bucket name for data storage
-- Redshift cluster endpoint and credentials
-- Lambda function names
-- Step Function ARN for pipeline execution
+- **S3 Bucket**: `test-data-{random-postfix}` for data storage
+- **Redshift Cluster**: `processeddata-cluster-{random-postfix}` endpoint and credentials
+- **Glue Job**: `DataProcessing` for ETL operations
+- **Lambda Functions**: 
+  - `copyGithubS3_lambda`
+  - `launchGlueJob_lambda` 
+  - `GlueJobStatus`
+- **Step Function**: `pipeline-advanced-{random-postfix}` ARN for pipeline execution
+- **Resource Postfix**: The generated random suffix for this deployment
 
 ## Cleanup
 

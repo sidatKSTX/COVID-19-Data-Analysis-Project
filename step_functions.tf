@@ -18,7 +18,7 @@ resource "aws_iam_role" "step_functions_role" {
 
 # IAM Policy for Step Functions to invoke Lambda and Glue
 resource "aws_iam_policy" "step_functions_policy" {
-  name        = "${local.resource_prefix}-sf-policy"
+  name        = "sf-policy-${local.resource_postfix}"
   description = "IAM policy for Step Functions to invoke Lambda functions and Glue jobs"
 
   policy = jsonencode({

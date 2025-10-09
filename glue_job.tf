@@ -26,7 +26,7 @@ resource "aws_iam_role" "glue_role" {
 
 # IAM Policy for Glue to access S3
 resource "aws_iam_policy" "glue_s3_policy" {
-  name        = "${local.resource_prefix}-glue-policy"
+  name        = "glue-policy-${local.resource_postfix}"
   description = "Allows Glue to read script and write output to S3"
 
   policy = jsonencode({

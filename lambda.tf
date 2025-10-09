@@ -1,6 +1,6 @@
 # IAM Role for Lambda
 resource "aws_iam_role" "lambda_role" {
-  name = "${local.resource_prefix}-lambda-role"
+  name = "lambda-role-${local.resource_postfix}"
 
   assume_role_policy = <<EOF
 {
@@ -21,7 +21,7 @@ EOF
 
 # IAM Policy for S3, EventBridge, and Glue
 resource "aws_iam_policy" "lambda_policy" {
-  name        = "${local.resource_prefix}-lambda-policy"
+  name        = "lambda-policy-${local.resource_postfix}"
   description = "IAM policy for Lambda with S3 full access, EventBridge access, and Glue job trigger permission"
 
   policy = <<EOF
@@ -155,12 +155,12 @@ resource "aws_lambda_function" "covid19GlueJobStatus_lambda" {
 
 # EventBridge Rule to receive events (for backward compatibility)
 resource "aws_cloudwatch_event_rule" "lambda_event_rule" {
-  name        = "${local.resource_prefix}-lambda-event-rule"
+  name        = "lambda_event_rule-${local.resource_postfix}"
   description = "Event Rule for Lambda (Legacy - for backward compatibility)"
 
   event_pattern = <<EOF
 {
-  "source": ["arn:aws:lambda:us-east-2:127214180382:function:copyGitHubS3"],
+  "source": ["covid19.data.ingestion"],
   "detail-type": ["Lambda Function Execution Status Change"],
   "detail": {
     "status": ["success"]
@@ -194,12 +194,12 @@ resource "aws_lambda_permission" "eventbridge_glue_invoke" {
 
 # EventBridge Rule to trigger Lambda on Glue Job Completion (for backward compatibility)
 resource "aws_cloudwatch_event_rule" "glue_job_status_rule" {
-  name        = "${local.resource_prefix}-glue-status-rule"
+  name        = "glue_job_status_rule-${local.resource_postfix}"
   description = "Triggers when Glue job status is success (Legacy - for backward compatibility)"
 
   event_pattern = <<EOF
 {
-  "source": ["arn:aws:lambda:us-east-2:127214180382:function:launchCovid19GlueJob"],
+  "source": ["covid19.glue.launcher"],
   "detail-type": ["Lambda Function Execution Glue Job Status Check"],
   "detail": {
     "status": ["success"]

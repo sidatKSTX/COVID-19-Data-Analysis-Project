@@ -14,9 +14,9 @@ glue_client = boto3.client('glue')
 eventbridge_client = boto3.client('events')
 
 # Configuration
-GLUE_JOB_NAME = os.environ.get('GLUE_JOB_NAME', 'covid19-confirmed-test1')
+GLUE_JOB_NAME = os.environ.get('GLUE_JOB_NAME')
 EVENT_BUS_NAME = os.environ.get('EVENT_BUS_NAME', 'default')
-S3_BUCKET = os.environ.get('S3_BUCKET', 'projectpro-covid19-test-data1')
+S3_BUCKET = os.environ.get('S3_BUCKET')
 
 def validate_glue_job_exists():
     """Check if the Glue job exists and is accessible"""
@@ -127,7 +127,7 @@ def send_eventbridge_event(execution_id, status, details):
     """Send event to EventBridge for backward compatibility"""
     try:
         event = {
-            'Source': 'arn:aws:lambda:us-east-2:127214180382:function:launchCovid19GlueJob',
+            'Source': 'covid19.glue.launcher',
             'DetailType': 'Lambda Function Execution Glue Job Status Check',
             'Detail': json.dumps({
                 'status': status,

@@ -20,7 +20,7 @@ EOF
 
 # IAM Policy for S3 Access
 resource "aws_iam_policy" "redshift_s3_policy" {
-  name        = "${local.resource_prefix}-redshift-policy"
+  name        = "redshift-policy-${local.resource_postfix}"
   description = "Allows Redshift to query S3 data"
 
   policy = <<EOF
@@ -101,7 +101,7 @@ resource "aws_route_table_association" "public_assoc" {
 # This needs to include the subnet where Redshift will reside.
 # For public access, the cluster needs to be in a subnet that has a route to the IGW.
 resource "aws_redshift_subnet_group" "redshift_subnet_group" {
-  name       = "${local.resource_prefix}-subnet-group"
+  name       = "subnet-group-${local.resource_postfix}"
   subnet_ids = [aws_subnet.public_subnet.id] # Changed to use the public subnet
   tags       = { Name = "redshift-subnet-group" }
 }
@@ -109,7 +109,7 @@ resource "aws_redshift_subnet_group" "redshift_subnet_group" {
 # Redshift Security Group (Allows Public Access)
 resource "aws_security_group" "redshift_sg" {
   vpc_id = aws_vpc.redshift_vpc.id
-  name   = "${local.resource_prefix}-sg" # Renamed for clarity
+  name   = "redshift-sg-${local.resource_postfix}"
 
   ingress {
     from_port   = 5439

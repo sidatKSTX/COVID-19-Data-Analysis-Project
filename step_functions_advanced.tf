@@ -108,7 +108,7 @@ resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
             "--S3_BUCKET" = aws_s3_bucket.covid19_data.bucket
             "--S3_INPUT_PATH" = "covid19/"
             "--S3_OUTPUT_PATH" = "covid19/processedData/"
-            "--JOB_NAME" = "covid19-confirmed-test1"
+            "--JOB_NAME" = aws_glue_job.glue_job.name
             "--EXECUTION_TIME.$" = "$$.State.EnteredTime"
           }
         }

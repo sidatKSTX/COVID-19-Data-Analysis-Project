@@ -14,7 +14,7 @@ glue_client = boto3.client('glue')
 eventbridge_client = boto3.client('events')
 
 # Configuration
-GLUE_JOB_NAME = os.environ.get('GLUE_JOB_NAME', 'covid19-confirmed-test1')
+GLUE_JOB_NAME = os.environ.get('GLUE_JOB_NAME')
 EVENT_BUS_NAME = os.environ.get('EVENT_BUS_NAME', 'default')
 MAX_WAIT_TIME_MINUTES = int(os.environ.get('MAX_WAIT_TIME_MINUTES', '60'))
 
@@ -114,7 +114,7 @@ def check_processed_data_availability():
     """Check if processed data is available in S3"""
     try:
         s3_client = boto3.client('s3')
-        bucket_name = os.environ.get('S3_BUCKET', 'projectpro-covid19-test-data1')
+        bucket_name = os.environ.get('S3_BUCKET')
         
         # Check if processed data folder exists and contains files
         response = s3_client.list_objects_v2(
@@ -157,7 +157,7 @@ def send_eventbridge_event(execution_id, status, details):
     """Send event to EventBridge for backward compatibility"""
     try:
         event = {
-            'Source': 'arn:aws:lambda:us-east-2:127214180382:function:covid19GlueJobStatus',
+            'Source': 'covid19.glue.status',
             'DetailType': 'Lambda Function Execution Glue Job Status Check',
             'Detail': json.dumps({
                 'status': status,

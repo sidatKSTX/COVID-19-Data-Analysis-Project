@@ -36,7 +36,7 @@ output "deployment_instructions" {
     🚀 COVID-19 Analysis Pipeline Deployed Successfully!
     
     📋 Resource Summary:
-    - Resource Prefix: ${local.resource_prefix}
+    - Resource Postfix: ${local.resource_postfix}
     - S3 Bucket: ${aws_s3_bucket.covid19_data.bucket}
     - Redshift Cluster: ${aws_redshift_cluster.covid19_cluster.cluster_identifier}
     - Glue Job: ${aws_glue_job.glue_job.name}

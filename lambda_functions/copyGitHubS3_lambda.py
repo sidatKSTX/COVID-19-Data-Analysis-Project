@@ -18,7 +18,7 @@ eventbridge_client = boto3.client('events')
 # Configuration
 GITHUB_API_BASE = "https://api.github.com/repos/CSSEGISandData/COVID-19"
 GITHUB_RAW_BASE = "https://raw.githubusercontent.com/CSSEGISandData/COVID-19"
-S3_BUCKET = os.environ.get('S3_BUCKET', 'projectpro-covid19-test-data1')
+S3_BUCKET = os.environ.get('S3_BUCKET')
 EVENT_BUS_NAME = os.environ.get('EVENT_BUS_NAME', 'default')
 
 # COVID-19 data files to download
@@ -101,7 +101,7 @@ def send_eventbridge_event(execution_id, status, details):
     """Send event to EventBridge for backward compatibility"""
     try:
         event = {
-            'Source': 'arn:aws:lambda:us-east-2:127214180382:function:copyGitHubS3',
+            'Source': 'covid19.data.ingestion',
             'DetailType': 'Lambda Function Execution Status Change',
             'Detail': json.dumps({
                 'status': status,
