@@ -111,14 +111,6 @@ After deployment, you'll see:
 - **Step Function**: `pipeline-advanced-{random-postfix}` ARN for pipeline execution
 - **Resource Postfix**: The generated random suffix for this deployment
 
-## Cleanup
-
-To destroy all resources:
-```bash
-terraform destroy
-```
-Type `yes` when prompted to confirm.
-
 ## Data Access
 
 Query processed data in Redshift:
@@ -132,3 +124,11 @@ SELECT * FROM public.covid19_data LIMIT 10;
 - Check AWS region is set to `us-west-2`
 - Verify IAM permissions for all AWS services used
 - Monitor Step Function execution in AWS Console for pipeline status
+
+## Cleanup
+
+To destroy all resources:
+```bash
+terraform destroy
+```
+Type `yes` when prompted to confirm.
