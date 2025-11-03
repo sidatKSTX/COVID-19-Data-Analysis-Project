@@ -1,7 +1,6 @@
-# Advanced Step Functions State Machine with better error handling and monitoring
 resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
-  name     = local.step_function_advanced_name
-  role_arn = aws_iam_role.step_functions_role.arn
+  name     = var.step_function_advanced_name
+  role_arn = var.step_functions_role_arn
 
   definition = jsonencode({
     Comment = "Advanced COVID-19 Data Processing Pipeline with Error Handling and Monitoring"
@@ -15,7 +14,7 @@ resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
           "start_time.$" = "$$.State.EnteredTime"
           "pipeline_version" = "2.0"
           "data_source" = "github"
-          "target_s3_bucket" = aws_s3_bucket.covid19_data.bucket
+          "target_s3_bucket" = var.s3_bucket_name
         }
         Next = "CopyGitHubToS3"
       }
@@ -24,7 +23,7 @@ resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
         Type = "Task"
         Resource = "arn:aws:states:::lambda:invoke"
         Parameters = {
-          FunctionName = aws_lambda_function.copyGitHubS3_lambda.arn
+          FunctionName = var.copy_github_lambda_arn
           Payload = {
             "source" = "step-functions"
             "execution_id.$" = "$.execution_id"
@@ -103,12 +102,12 @@ resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
         Type = "Task"
         Resource = "arn:aws:states:::glue:startJobRun.sync"
         Parameters = {
-          JobName = aws_glue_job.glue_job.name
+          JobName = var.glue_job_name
           Arguments = {
-            "--S3_BUCKET" = aws_s3_bucket.covid19_data.bucket
+            "--S3_BUCKET" = var.s3_bucket_name
             "--S3_INPUT_PATH" = "covid19/"
             "--S3_OUTPUT_PATH" = "covid19/processedData/"
-            "--JOB_NAME" = aws_glue_job.glue_job.name
+            "--JOB_NAME" = var.glue_job_name
             "--EXECUTION_TIME.$" = "$$.State.EnteredTime"
           }
         }
@@ -145,22 +144,20 @@ resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
           "glue_job_status" = "SUCCEEDED"
           "glue_job_run_id.$" = "$.glueJobResult.Id"
           "glue_job_run_state" = "SUCCEEDED"
-          "s3_processed_data_location" = "s3://${aws_s3_bucket.covid19_data.bucket}/covid19/processedData/"
+          "s3_processed_data_location" = "s3://${var.s3_bucket_name}/covid19/processedData/"
           "completion_time.$" = "$$.State.EnteredTime"
           "total_duration_seconds" = "$$.State.EnteredTime"
         }
         Next = "CheckTableExists"
       }
 
-
-
       "CheckTableExists" = {
         Type = "Task"
         Resource = "arn:aws:states:::aws-sdk:redshiftdata:executeStatement"
         Parameters = {
-          ClusterIdentifier = aws_redshift_cluster.covid19_cluster.id
-          Database          = aws_redshift_cluster.covid19_cluster.database_name
-          SecretArn         = aws_secretsmanager_secret.redshift_db_secret.arn
+          ClusterIdentifier = var.redshift_cluster_id
+          Database          = var.redshift_database_name
+          SecretArn         = var.redshift_secret_arn
           Sql               = "SELECT COUNT(*) as table_count FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'covid19_data';"
         }
         ResultPath = "$.checkTableExists"
@@ -231,9 +228,9 @@ resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
         Type = "Task"
         Resource = "arn:aws:states:::aws-sdk:redshiftdata:executeStatement"
         Parameters = {
-          ClusterIdentifier = aws_redshift_cluster.covid19_cluster.id
-          Database          = aws_redshift_cluster.covid19_cluster.database_name
-          SecretArn         = aws_secretsmanager_secret.redshift_db_secret.arn
+          ClusterIdentifier = var.redshift_cluster_id
+          Database          = var.redshift_database_name
+          SecretArn         = var.redshift_secret_arn
           Sql = "CREATE TABLE public.covid19_data (\"province/state\" varchar(200), \"country/region\" varchar(200), lat varchar(200), long varchar(200), dates date, confirmed int, death int, recovered int, month_year varchar(100), confirmed_daily int, deaths_daily int, recovered_daily int, load_dt date, load_dtm timestamp);"
         }
         ResultPath = "$.redshiftCreateTable"
@@ -282,10 +279,10 @@ resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
         Type = "Task"
         Resource = "arn:aws:states:::aws-sdk:redshiftdata:executeStatement"
         Parameters = {
-          ClusterIdentifier = aws_redshift_cluster.covid19_cluster.id
-          Database          = aws_redshift_cluster.covid19_cluster.database_name
-          SecretArn         = aws_secretsmanager_secret.redshift_db_secret.arn
-          Sql = "COPY public.covid19_data FROM 's3://${aws_s3_bucket.covid19_data.bucket}/covid19/processedData/' IAM_ROLE '${aws_iam_role.redshift_s3_role.arn}' FORMAT AS PARQUET;"
+          ClusterIdentifier = var.redshift_cluster_id
+          Database          = var.redshift_database_name
+          SecretArn         = var.redshift_secret_arn
+          Sql = "COPY public.covid19_data FROM 's3://${var.s3_bucket_name}/covid19/processedData/' IAM_ROLE '${var.redshift_role_arn}' FORMAT AS PARQUET;"
         }
         ResultPath = "$.redshiftCopyData"
         Next = "WaitRedshiftCopyData"
@@ -333,9 +330,9 @@ resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
         Type = "Task"
         Resource = "arn:aws:states:::aws-sdk:redshiftdata:executeStatement"
         Parameters = {
-          ClusterIdentifier = aws_redshift_cluster.covid19_cluster.id
-          Database          = aws_redshift_cluster.covid19_cluster.database_name
-          SecretArn         = aws_secretsmanager_secret.redshift_db_secret.arn
+          ClusterIdentifier = var.redshift_cluster_id
+          Database          = var.redshift_database_name
+          SecretArn         = var.redshift_secret_arn
           Sql               = "SELECT * FROM public.covid19_data LIMIT 10;"
         }
         ResultPath = "$.redshiftSelect"
@@ -403,21 +400,4 @@ resource "aws_sfn_state_machine" "covid19_pipeline_advanced" {
     Project     = "covid19_analysis"
     Version     = "2_0"
   }
-}
-
-# CloudWatch Log Group for Advanced Step Functions
-resource "aws_cloudwatch_log_group" "step_functions_advanced_logs" {
-  name              = "/aws/states/${local.step_function_advanced_name}"
-  retention_in_days = 30
-}
-
-# Output the Advanced Step Functions ARN
-output "step_functions_advanced_arn" {
-  description = "ARN of the advanced COVID-19 data processing pipeline Step Functions state machine"
-  value       = aws_sfn_state_machine.covid19_pipeline_advanced.arn
-}
-
-output "step_functions_advanced_name" {
-  description = "Name of the advanced COVID-19 data processing pipeline Step Functions state machine"
-  value       = aws_sfn_state_machine.covid19_pipeline_advanced.name
 }

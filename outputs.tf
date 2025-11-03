@@ -1,32 +1,42 @@
 # Main outputs for the COVID-19 analysis pipeline
 
+output "resource_postfix" {
+  description = "Generated resource postfix for this deployment"
+  value = local.resource_postfix
+}
+
 output "s3_bucket_name" {
   description = "Name of the S3 bucket created for COVID-19 data"
-  value       = aws_s3_bucket.covid19_data.bucket
+  value       = var.enable_data_storage ? module.data_storage[0].s3_bucket_name : null
 }
 
 output "redshift_cluster_endpoint" {
   description = "Redshift cluster endpoint"
-  value       = aws_redshift_cluster.covid19_cluster.endpoint
+  value       = var.enable_data_warehouse ? module.data_warehouse[0].redshift_cluster_endpoint : null
 }
 
 output "redshift_cluster_id" {
   description = "Redshift cluster identifier"
-  value       = aws_redshift_cluster.covid19_cluster.cluster_identifier
+  value       = var.enable_data_warehouse ? module.data_warehouse[0].redshift_cluster_id : null
 }
 
 output "glue_job_name" {
   description = "Name of the Glue job"
-  value       = aws_glue_job.glue_job.name
+  value       = var.enable_data_processing ? module.data_processing[0].glue_job_name : null
 }
 
 output "lambda_function_names" {
   description = "Names of all Lambda functions"
-  value = {
-    copy_github    = aws_lambda_function.copyGitHubS3_lambda.function_name
-    launch_glue    = aws_lambda_function.launchCovid19GlueJob_lambda.function_name
-    glue_status    = aws_lambda_function.covid19GlueJobStatus_lambda.function_name
-  }
+  value = var.enable_compute ? {
+    copy_github    = module.compute[0].copy_github_lambda_name
+    launch_glue    = module.compute[0].launch_glue_lambda_name
+    glue_status    = module.compute[0].glue_status_lambda_name
+  } : null
+}
+
+output "step_functions_advanced_arn" {
+  description = "ARN of the advanced COVID-19 data processing pipeline Step Functions state machine"
+  value       = var.enable_workflow_orchestration ? module.workflow_orchestration[0].step_functions_advanced_arn : null
 }
 
 output "deployment_instructions" {
@@ -37,14 +47,12 @@ output "deployment_instructions" {
     
     📋 Resource Summary:
     - Resource Postfix: ${local.resource_postfix}
-    - S3 Bucket: ${aws_s3_bucket.covid19_data.bucket}
-    - Redshift Cluster: ${aws_redshift_cluster.covid19_cluster.cluster_identifier}
-    - Glue Job: ${aws_glue_job.glue_job.name}
+    - S3 Bucket: ${var.enable_data_storage ? module.data_storage[0].s3_bucket_name : "Not deployed"}
+    - Redshift Cluster: ${var.enable_data_warehouse ? module.data_warehouse[0].redshift_cluster_id : "Not deployed"}
+    - Glue Job: ${var.enable_data_processing ? module.data_processing[0].glue_job_name : "Not deployed"}
     
     🔄 To run the pipeline:
-    aws stepfunctions start-execution \
-      --state-machine-arn ${aws_sfn_state_machine.covid19_pipeline_advanced.arn} \
-      --name execution-$(date +%s)
+    ${var.enable_workflow_orchestration ? "aws stepfunctions start-execution \\\n      --state-machine-arn ${module.workflow_orchestration[0].step_functions_advanced_arn} \\\n      --name execution-$(date +%s)" : "Step Functions not deployed"}
     
     📊 To query data in Redshift:
     SELECT * FROM public.covid19_data LIMIT 10;
